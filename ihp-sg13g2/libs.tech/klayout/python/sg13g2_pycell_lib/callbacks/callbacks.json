@@ -29,7 +29,9 @@
         "isolbox_cb.tcl",
         "res_cb.tcl",
         "mos_cb.tcl",
-        "guard_ring_cb.tcl"
+        "guard_ring_cb.tcl",
+        "rfmos_cb.tcl",
+        "npn_cb.tcl"
     ],
     "callbackDefinition": {
         "callbackList": [
@@ -280,6 +282,85 @@
                     {
                         "callback": "CbGuardRingSize",
                         "pcellParameters": ["w", "h"],
+                        "usePcellParameterAsArgument": "no"
+                    }
+                ]
+            },
+            {
+                "devices": ["rfnmos", "rfpmos", "rfnmosHV", "rfpmosHV"],
+                "callbacks": [
+                    {
+                        "callback": "rfmos_cb_w",
+                        "pcellParameters": ["w"],
+                        "usePcellParameterAsArgument": "no"
+                    },
+                    {
+                        "callback": "rfmos_cb_l",
+                        "pcellParameters": ["l"],
+                        "usePcellParameterAsArgument": "no"
+                    },
+                    {
+                        "callback": "rfmos_cb_ng",
+                        "pcellParameters": ["ng"],
+                        "usePcellParameterAsArgument": "no"
+                    },
+                    {
+                        "callback": "rfmos_cb_sd",
+                        "pcellParameters": ["calculate"],
+                        "usePcellParameterAsArgument": "no"
+                    },
+                    {
+                        "callback": "rfmos_cb_cnt_rows",
+                        "pcellParameters": ["cnt_rows"],
+                        "usePcellParameterAsArgument": "no"
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "l",
+                        "defValue" : "{device}_defL"
+                    }
+                ]
+            },
+            {
+                "devices": ["npn13G2"],
+                "callbacks": [
+                    {
+                        "callback": "NLCB_npnG2_Nx",
+                        "pcellParameters": ["Nx"],
+                        "usePcellParameterAsArgument": "no",
+                        "parameterValue": "t"
+                    }
+                ]
+            },
+            {
+                "devices": ["npn13G2L"],
+                "callbacks": [
+                    {
+                        "callback": "NLCB_npnG2L_Nx",
+                        "pcellParameters": ["Nx"],
+                        "usePcellParameterAsArgument": "no",
+                        "parameterValue": "t"
+                    },
+                    {
+                        "callback": "NLCB_npnG2L_le",
+                        "pcellParameters": ["le"],
+                        "usePcellParameterAsArgument": "no"
+                    }
+                ]
+            },
+            {
+                "devices": ["npn13G2V"],
+                "callbacks": [
+                    {
+                        "callback": "NLCB_npnG2L_Nx",
+                        "pcellParameters": ["Nx"],
+                        "usePcellParameterAsArgument": "no",
+                        "parameterValue": "t"
+                    },
+                    {
+                        "callback": "NLCB_npnG2V_le",
+                        "pcellParameters": ["le"],
                         "usePcellParameterAsArgument": "no"
                     }
                 ]

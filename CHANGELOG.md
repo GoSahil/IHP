@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 #### LVS
 - KLayout LVS: `--disable_tap_extraction` option ([#1032](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1032))
 - KLayout LVS: `--purge-devices` CLI parameter; `PURGE` conditional honored in `rfmos_model_mapping.lvs` ([#1105](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1105))
+- KLayout LVS: `npn_transformed` testcase for rotated/mirrored NPN devices ([#1427](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1427))
 
 #### SRAM
 - SRAM: automated cross-view validation
@@ -103,7 +104,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+#### Devices / PyCells
+- `ihp-sg13g2`: KLayout `inductor2`/`inductor3` PCells are now drawn on the 5 nm grid when `d` is raised to its minimum, and the minimum the parameter dialog shows is the diameter that is drawn ([#1403](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1403)).
+- `ihp-sg13g2`, `ihp-sg13cmos5l`: KLayout RF MOS pin geometry and connectivity properties now follow the device origin shift, fixing stray pins and enlarged bounding boxes (#1354).
+- `ihp-sg13g2`, `ihp-sg13cmos5l`: KLayout `MkPin()` no longer creates a duplicate of the API's pin rectangle; pin labels are preserved.
+- `ihp-sg13g2`, `ihp-sg13cmos5l`: RF MOS PCells now create exactly one rectangle per S, D, G and optional TIE pin, removing their remaining overlapping pin copies.
+
 #### LVS / DRC
+- KLayout LVS: `ihp-sg13g2`: `schottky_nbl1` inside a closed p-tap ring around more devices, such as a sealring or a block guard ring, no longer shorts the nets inside, also where p-tap joins its own ring to that ring or to another diode ring. Its substrate region was the extent of that ring, and every contact inside joined the substrate net, on a chip with a sealring into a single net
+- KLayout DRC: `ihp-sg13cmos5l`: the antenna rules look for the protection diode per layer, so a diode reached only through a higher metal no longer hides a violation on a lower one
+- KLayout DRC: `ihp-sg13cmos5l`: `AFil.c1`, `GFil.d` and `MFil.c` also flag filler that overlaps drawn shapes
+- `ihp-sg13g2`, `ihp-sg13cmos5l`: KLayout DRC: `M1.e`, `M1.f`, `Mn.e`, `Mn.f` and `TM2.bR` (`ihp-sg13g2` only) now also check the space between two wide lines, so some layouts may get new errors. They no longer report notches inside one polygon or lines tilted by 1 degree or more against each other. A notch can still be reported if a line of another polygon enters it and that polygon has a notch or a close line of its own. The `Mn.e` and `Mn.f` messages of `ihp-sg13cmos5l` now give the full width limit instead of half of it ([#1222](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1222)).
+- `ihp-sg13g2`, `ihp-sg13cmos5l`: KLayout DRC: a parallel run now fails when the worker of a rule table fails, instead of judging the reports that remain ([#1056](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1056)).
+- `ihp-sg13cmos5l`: KLayout DRC: the regression now fails when a testcase does not complete or when a rule stops reporting the violations of its golden layout. Both were counted as passed.
 - KLayout LVS: RF MOS devices keep their layout geometry. They are now compared as the extracted `rf*` device classes, the netlist reader maps base models with `rfmode=1` to them. `rfmos_model_mapping.lvs`, which replaced them by new devices without device abstract, is removed ([#1246](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1246))
 - KLayout LVS: parallel RF + plain fingers no longer merge under simplify. Previously this gave a false match, so some layouts may now fail LVS ([#1246](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1246))
 - KLayout LVS: fixed LVS testing regression (#1126)
@@ -111,6 +124,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - KLayout DRC: fixed CNT-A modular detection ([#887](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/887))
 - KLayout DRC: fixed filler space/notch violations ([#924](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/924))
 - KLayout DRC: fixed Metal density min/max values
+- KLayout LVS: fixed swapped `we`/`le` parameters on rotated `npn13G2`, `npn13G2l` and `npn13G2v` (HBT) devices ([#1427](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1427))
+
+#### IO cells
+- `ihp-sg13cmos5l`: `sg13cmos5l_LevelDown` places `sg13cmos5l_SecondaryProtection` again instead of a copy named `sg13g2_SecondaryProtection`, so a hierarchical LVS can pair `sg13cmos5l_LevelDown` in a design that also uses `sg13cmos5l_IOPadAnalog`. The pins of `sg13cmos5l_SecondaryProtection` are labelled `plus`/`minus`, as in the CDL ([#1408](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1408))
 
 #### Extraction / Magic
 - Magic: fixed `cap_rfcmim` missing substrate terminal extraction ([#1111](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1111))
@@ -135,6 +152,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Primitive GDS: rolled back incorrect `idiode*` removal
 
 #### Simulation / Tests
+- SG13G2 and SG13CMOS5L: repaired Xschem license headers in shared standard-cell schematics.
+- SG13G2: fixed Xschem control block syntax in the varicap testbench.
+- Xschem: `ihp-sg13cmos5l`: `xschemrc` is now the one of `ihp-sg13g2` with the PDK name changed: it lists `libs.tech/xschem` once, takes the PDK symbols from `${PDK_ROOT}/${PDK}` only, starts when `PDK_ROOT` is found by the open_pdks search, and adds the Xschem libraries of the PDK modules and, once they exist, the I/O cell views
 - Ngspice Monte Carlo tests fix ([#1061](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1061))
 - Fixed tkinter requirements ([#1015](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1015))
 - npn13G2 annotation fix ([#621](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/621))
